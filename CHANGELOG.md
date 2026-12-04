@@ -6,6 +6,21 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.27.1] — 2026-12-04
+
+### Added
+
+- **HTTPS on Unraid**: the Unraid install guide has a section on putting
+  Hikidashi behind a reverse proxy you already run, with what the proxy
+  needs for a 1 GB+ export upload, and `HIKIDASHI_ORIGIN`.
+
+### Fixed
+
+- **The server-worker always showed as unhealthy.** The server image's
+  health check polled a web server that only the app container runs, and
+  the server-worker runs the same image. The image no longer has one; the
+  app's own check, in the compose files and NAS templates, is unchanged.
+
 ## [0.27.0] — 2026-11-14
 
 ### Added
