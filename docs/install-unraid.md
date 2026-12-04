@@ -4,6 +4,7 @@ Hikidashi on Unraid 7 is four small containers from the templates in
 [`deploy/unraid/`](../deploy/unraid/), sharing one folder on a pool. This page
 covers the install, the first run, adding a GPU or a remote worker, updating,
 backing up, [moving a library](#moving-a-library-here) from another machine,
+[HTTPS](#https) behind your own proxy,
 and what goes wrong. The alternative,
 [Compose Manager](#the-alternative-compose-manager), runs our compose files
 instead. [ADR 0012](adr/0012-nas-installs-templates-and-yaml.md) says why
@@ -160,7 +161,8 @@ The desktop works for this server over HTTP, and has no database of its own.
    sign-in, `docker exec -it Hikidashi hikidashi token make desktop
    --worker`.)
 3. On the desktop, follow [remote workers](remote-workers.md), with
-   `HIKIDASHI_SERVER=http://<server>:8080` and the token.
+   `HIKIDASHI_SERVER=http://<server>:8080` (or the [HTTPS](#https)
+   address) and the token.
 
 The desktop has to run the same release as the server.
 
@@ -332,6 +334,39 @@ Once the old machine's library is moved, leave its Hikidashi stopped, or
 the two libraries drift apart. Importing a newer export here later is safe:
 an import only adds reels and fills in what was missing, and never repeats
 or resets one.
+
+## HTTPS
+
+Plain `http://<server>:8080` isn't a secure context, so browsers turn some
+things off there: the copy buttons, the map's **Near me**, and installing
+Hikidashi as an app with its share target. To get them, put Hikidashi behind
+a reverse proxy you already run (Nginx Proxy Manager, Caddy, Traefik, a
+Kubernetes gateway…) that ends TLS. Hikidashi itself only speaks HTTP.
+
+The proxy needs:
+
+- a certificate browsers already trust, such as Let's Encrypt. A wildcard
+  through the DNS-01 challenge needs no open ports and no public record for
+  the name: only your local DNS has to answer for
+  `hikidashi.home.example.com`.
+- to forward to `http://<server>:8080`, passing the `Host` header through.
+- room for an export ZIP: no body-size limit below the biggest export (they
+  pass 1 GB), and no overall request timeout that a slow upload would hit.
+  Nginx's default `client_max_body_size` is 1 MB, for one.
+
+Then set **Public address** in Hikidashi's template (under advanced), or
+`HIKIDASHI_ORIGIN` in `.env` under Compose Manager, to the HTTPS address,
+and restart:
+
+```sh
+HIKIDASHI_ORIGIN=https://hikidashi.home.example.com
+```
+
+The sign-in cookie is then marked `Secure`, so only the `https://` address
+keeps you signed in, and changes sent from the old `http://` address are
+refused as cross-site. Point remote workers at the new address too
+(`HIKIDASHI_SERVER=https://hikidashi.home.example.com`); their tokens stay
+the same.
 
 ## Monitoring
 
