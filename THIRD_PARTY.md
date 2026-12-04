@@ -67,10 +67,11 @@ used unmodified. The main ones:
 | Svelte, SvelteKit, Paraglide JS | MIT |
 | Leaflet, Leaflet.markercluster | BSD-2-Clause, MIT |
 
-The interface fonts (Audiowide, DotGothic16, Exo 2, Jost, Orbitron, Pixelify
-Sans, Press Start 2P, Rajdhani, Righteous) are under the
+The interface fonts (DotGothic16, Jost, Orbitron, Pixelify Sans, Press Start
+2P, Rajdhani, Righteous) are under the
 [SIL Open Font License 1.1](https://openfontlicense.org), bundled from
-Fontsource.
+Fontsource. Departure Mono, in the SynthWave theme, is under the same license
+and bundled as it came (`frontend/src/themes/fonts/`, with its license).
 The lettering in the wordmark and the social preview
 (`docs/brand/`) is drawn from Zen Maru Gothic and Zen Kaku Gothic New, under
 the same license, as outlines: the fonts themselves are not included.

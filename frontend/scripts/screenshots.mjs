@@ -99,7 +99,7 @@ const SHOTS = {
     const looks = [
       { theme: "hikidashi", scheme: "light" },
       { theme: "cyberpunk", scheme: "dark" },
-      { theme: "retrowave", scheme: "dark", pixel: "on" },
+      { theme: "synthwave", scheme: "dark", pixel: "on" },
       { theme: "retrofuture", scheme: "light" },
     ];
     const pngs = [];

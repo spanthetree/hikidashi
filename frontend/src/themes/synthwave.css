@@ -1,0 +1,155 @@
+/* SynthWave '84, as in Ledgerline: a #111018 night, pink for what's chosen,
+   cyan for focus, a sunset (pink to orange) on the button to press, and a
+   faint grid driving toward you along the foot of the window. Light has its
+   own tokens. Departure Mono for labels, buttons and headings. */
+@font-face {
+  /* Departure Mono, SIL OFL 1.1 (fonts/DepartureMono-LICENSE.txt). Sharp at
+     multiples of 11px. */
+  font-family: "Departure";
+  src: url("./fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-display: block;
+}
+
+:root[data-theme="synthwave"] {
+  /* The mark: the lit card is the sunset (Logo.svelte's gradient). */
+  --logo-card: #0a8a89;
+  --logo-lit: url(#logo-sun);
+  --logo-lit-1: #c4139a;
+  --logo-lit-2: #d9480f;
+  --logo-lit-3: #e8590c;
+  --logo-body: #241b2f;
+  --logo-slot: #f6f2fb;
+  --paper: #f6f2fb;
+  --surface: #fff;
+  --surface-2: #f3eef9;
+  --surface-3: #e9e1f3;
+  --field: #faf7fd;
+  --ink: #241b2f;
+  --ink-2: #4a3d5c;
+  --muted: #75688a;
+  --rule: #e6ddf1;
+  --accent: #c4139a;
+  --accent-fill: #c4139a;
+  --accent-fill-hover: #a80f84;
+  --accent-soft: #fbe6f5;
+  --on-accent: #fff;
+  --ok: #0f7b52;
+  --warn: #9a6a00;
+  --risk: #c41e3a;
+  --brand: linear-gradient(90deg, #c4139a, #e8590c);
+  --sunset: linear-gradient(90deg, #c4139a, #e8590c);
+  --on-sunset: #fff;
+  --focus: #0a8a89;
+  --glow-pink: 0 0 0 1px rgb(196 19 154 / 25%);
+  --glow-text: none;
+  --grid-line: rgb(196 19 154 / 12%);
+  --display: "Departure", var(--mono);
+  --mono: "Departure", ui-monospace, SFMono-Regular, Menlo, var(--cjk), monospace;
+
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+
+  color-scheme: light;
+}
+
+:root[data-theme="synthwave"][data-scheme="dark"] {
+  --logo-card: #36f9f6;
+  --logo-lit-1: #ff7edb;
+  --logo-lit-2: #fa7ea6;
+  --logo-lit-3: #f97e72;
+  --logo-body: #2d2742;
+  --logo-slot: #ff7edb;
+  --logo-filter: drop-shadow(0 0 4px rgb(255 126 219 / 55%));
+  --paper: #111018;
+  --surface: #1b1827;
+  --surface-2: #231f33;
+  --surface-3: #2d2742;
+  --field: #171421;
+  --ink: #f4f1fa;
+  --ink-2: #cfc6e2;
+  --muted: #958aad;
+  --rule: #2b2540;
+  --accent: #ff7edb;
+  --accent-fill: #ff7edb;
+  --accent-fill-hover: #ff9be4;
+  --accent-soft: #2e1f36;
+  --on-accent: #1a1424;
+  --ok: #72f1b8;
+  --warn: #fede5d;
+  --risk: #ff6e76;
+  --brand: linear-gradient(90deg, #ff7edb, #f97e72);
+  --sunset: linear-gradient(90deg, #ff7edb, #f97e72);
+  --on-sunset: #1a1424;
+  --focus: #36f9f6;
+  --glow-pink: 0 0 18px rgb(255 126 219 / 35%);
+  --glow-text: 0 0 12px rgb(255 126 219 / 45%), 0 0 2px rgb(255 126 219 / 60%);
+  --grid-line: rgb(255 126 219 / 20%);
+
+  color-scheme: dark;
+}
+
+:root[data-theme="synthwave"] :focus-visible { outline-color: var(--focus); }
+
+/* Departure is a mono: labels and buttons in its 11px caps, as in Ledgerline.
+   .btn.sm is listed to outrank the small buttons' own size in their components. */
+:root[data-theme="synthwave"] :is(.btn, .btn.sm, .upload, .slabel, .d-label, .r-label, legend) {
+  font-size: 11px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+:root[data-theme="synthwave"] :is(h1, h2, h3) { font-weight: 400; }
+:root[data-theme="synthwave"] :is(.page h1, .sheet-head h2) { text-shadow: var(--glow-text); }
+
+:root[data-theme="synthwave"] .brand strong {
+  font-weight: 400;
+  background: var(--sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------- the button to press: the sunset ---------- */
+:root[data-theme="synthwave"] :is(.btn, .upload) {
+  transition: border-color 200ms, color 200ms, box-shadow 200ms, transform 150ms;
+}
+:root[data-theme="synthwave"] :is(.btn.primary, .upload.primary) { background: var(--sunset); color: var(--on-sunset); }
+:root[data-theme="synthwave"] :is(.btn.primary, .upload.primary):hover { box-shadow: var(--glow-pink); }
+:root[data-theme="synthwave"] :is(.btn, .upload):active { transform: translateY(1px); }
+
+:root[data-theme="synthwave"] .srow.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent), var(--glow-pink);
+}
+
+:root[data-theme="synthwave"] .thumb:hover { box-shadow: 0 0 0 1px var(--accent), var(--glow-pink); }
+
+/* ---------- the grid ---------- */
+/* Lines in perspective, driving toward you, behind everything at the foot of
+   the window. */
+:root[data-theme="synthwave"] body::before {
+  content: "";
+  position: fixed;
+  left: -60%;
+  right: -60%;
+  bottom: 0;
+  height: 50vh;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 56px 56px;
+  transform: perspective(260px) rotateX(68deg);
+  transform-origin: 50% 100%;
+  -webkit-mask: linear-gradient(0deg, #000, transparent 85%);
+  mask: linear-gradient(0deg, #000, transparent 85%);
+  animation: sw-drive 3.2s linear infinite;
+}
+:root[data-theme="synthwave"] body { position: relative; isolation: isolate; }
+
+@keyframes sw-drive { to { background-position: 0 56px, 0 56px; } }
+
+:root[data-theme="synthwave"] :is(.topbar, .side) { background: color-mix(in srgb, var(--surface) 88%, transparent); backdrop-filter: blur(8px); }
+:root[data-theme="synthwave"][data-scheme="dark"] .pop:popover-open { box-shadow: 0 0 0 1px var(--rule), 0 18px 50px rgb(5 3 12 / 60%); }

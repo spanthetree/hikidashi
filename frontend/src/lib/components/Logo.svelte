@@ -23,11 +23,11 @@
 {:else}
   <svg class="logo" viewBox="0 0 64 64" width="26" height="26" aria-hidden="true">
     <defs>
-      <!-- Retrowave's lit card is a sunset (--logo-lit: url(#logo-sun)). -->
+      <!-- SynthWave's lit card is a sunset (--logo-lit: url(#logo-sun)). -->
       <linearGradient id="logo-sun" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#ffd319" />
-        <stop offset="0.55" stop-color="#ff2975" />
-        <stop offset="1" stop-color="#8c1eff" />
+        <stop offset="0" style="stop-color: var(--logo-lit-1)" />
+        <stop offset="0.55" style="stop-color: var(--logo-lit-2)" />
+        <stop offset="1" style="stop-color: var(--logo-lit-3)" />
       </linearGradient>
     </defs>
     <rect class="card" x="13" y="17" width="10" height="22" rx="1.6" />

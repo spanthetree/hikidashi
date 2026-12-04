@@ -23,7 +23,7 @@
                        && (session.me.ig_handle ? `@${session.me.ig_handle}` : session.me.username));
 
   const THEME_NAMES: Record<Theme, () => string> = {
-    hikidashi: m.theme_hikidashi, cyberpunk: m.theme_cyberpunk, retrowave: m.theme_retrowave,
+    hikidashi: m.theme_hikidashi, cyberpunk: m.theme_cyberpunk, synthwave: m.theme_synthwave,
     retrofuture: m.theme_retrofuture,
   };
   const MODE_NAMES: Record<Mode, () => string> = {
@@ -270,7 +270,7 @@
   .swatch[data-swatch="hikidashi"] { background: linear-gradient(135deg, #f3ece0 0 45%, #d13a20 45% 65%, #1c1b19 65%); }
   .swatch[data-swatch="cyberpunk"] { background: linear-gradient(135deg, #fcee0a 0 50%, #00f0ff 50% 75%, #ff003c 75%); }
   .swatch[data-swatch="retrofuture"] { background: conic-gradient(from 20deg, #d4491f, #f2b134, #3fb8af, #f3e9d2, #d4491f); }
-  .swatch[data-swatch="retrowave"] { background: linear-gradient(180deg, #ffd319 0%, #ff2975 45%, #8c1eff 70%, #1b0b3a 70%); }
+  .swatch[data-swatch="synthwave"] { background: linear-gradient(180deg, #ff7edb 0%, #f97e72 55%, #111018 55%); }
 
   .seg {
     clear: both;

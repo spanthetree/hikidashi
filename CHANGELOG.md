@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.27.2] — 2026-12-04
+
+### Changed
+
+- **SynthWave '84 replaces Retrowave**, the theme from Ledgerline: a
+  near-black night (or a pale lilac light), pink for what's chosen, cyan for
+  focus, a pink-to-orange sunset on the button to press, a faint grid along
+  the foot of the window, and Departure Mono for labels, buttons and
+  headings. If you had Retrowave on, you get SynthWave.
+
 ## [0.27.1] — 2026-12-04
 
 ### Added
