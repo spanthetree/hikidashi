@@ -50,6 +50,10 @@ $effect.root(() => {
     root.dataset.scheme = scheme;
     if (pixel) root.dataset.pixel = "on";
     else delete root.dataset.pixel;
+    // Without this an installed app on Android wears the manifest's vermilion
+    // bars over every theme.
+    document.querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", getComputedStyle(root).getPropertyValue("--paper").trim());
   });
 });
 
