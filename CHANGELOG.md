@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.27.4] — 2026-12-05
+
+### Fixed
+
+- **The phone's nav bar is no longer vermilion.** Android takes its colour
+  from the app as installed, so it can't follow the theme; it is now a dark
+  neutral that suits every theme. The launch screen is the same dark, so a
+  dark theme no longer opens on a cream flash. An app installed before this picks it up
+  when Android next refreshes it, or straight away if you reinstall it.
+
 ## [0.27.3] — 2026-12-05
 
 ### Fixed
