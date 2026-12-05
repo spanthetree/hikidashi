@@ -6,6 +6,14 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.27.3] — 2026-12-05
+
+### Fixed
+
+- **The phone's status and nav bars match the page.** Installed as an app on
+  Android, Hikidashi drew them in vermilion whatever the theme; they now take
+  the page colour of the theme and mode you have on.
+
 ## [0.27.2] — 2026-12-04
 
 ### Changed
