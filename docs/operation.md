@@ -700,8 +700,9 @@ explorer, and scrapes are not logged.
 **Health.** `/healthz` answers while the process is up. `/readyz` answers
 once the database opens and its schema is this release's (it migrates an old
 one first, as any request does), and 503 otherwise. Neither needs signing in,
-and neither depends on metrics being on. The image's `HEALTHCHECK`, the
-Compose files and the NAS templates use `/readyz`.
+and neither depends on metrics being on. The Compose files and the NAS
+templates probe `/readyz`. The image has no `HEALTHCHECK`, because
+server-worker runs it and serves no HTTP.
 
 **What a scrape costs.** Requests and search times are counted as they
 happen. Everything else is read from the database by one collector, on a

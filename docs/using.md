@@ -195,11 +195,11 @@ and errors. With accounts on, both are for admins only.
 ## Settings
 
 The menu at the top right picks the theme: Hikidashi by default (paper, ink
-and vermilion, after the logo), or cyberpunk, retrowave or retrofuture; light,
+and vermilion, after the logo), or cyberpunk, SynthWave or retrofuture; light,
 dark or the system's choice; and pixel art, which redraws any theme, its icons
 and the logo in pixels. These are remembered in the browser.
 
-<img src="demo/themes.webp" alt="The library in four looks: Hikidashi in light, cyberpunk in dark, retrowave in dark with pixel art on, and retrofuture in light." width="640">
+<img src="demo/themes.webp" alt="The library in four looks: Hikidashi in light, cyberpunk in dark, SynthWave in dark with pixel art on, and retrofuture in light." width="640">
 
 It also leads to **Your account**: your Instagram @handle, your password, API
 tokens, the export form and, for admins, invitations and accounts

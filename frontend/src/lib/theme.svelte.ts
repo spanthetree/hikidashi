@@ -5,7 +5,7 @@
    first paint from the same keys, so a dark page never flashes white; keep
    the two in step. */
 
-export const THEMES = ["hikidashi", "cyberpunk", "retrowave", "retrofuture"] as const;
+export const THEMES = ["hikidashi", "cyberpunk", "synthwave", "retrofuture"] as const;
 export const MODES = ["system", "light", "dark"] as const;
 
 export type Theme = (typeof THEMES)[number];
@@ -32,6 +32,8 @@ const system = window.matchMedia("(prefers-color-scheme: dark)");
 
 // A theme saved before 0.19.0 may be "instagram", the old default: not in
 // THEMES, so it falls back to the default that replaced it.
+// Before 0.27.2 SynthWave was "retrowave": app.html renames it the same way.
+try { if (localStorage.getItem(THEME_KEY) === "retrowave") localStorage.setItem(THEME_KEY, "synthwave"); } catch { /* blocked */ }
 let theme = $state<Theme>(saved(THEME_KEY, THEMES, "hikidashi"));
 let mode = $state<Mode>(saved(MODE_KEY, MODES, "system"));
 let pixel = $state(saved(PIXEL_KEY, ["on", "off"], "off") === "on");
@@ -48,6 +50,11 @@ $effect.root(() => {
     root.dataset.scheme = scheme;
     if (pixel) root.dataset.pixel = "on";
     else delete root.dataset.pixel;
+    // Without this an installed app on Android wears the manifest's fixed
+    // colour on its status bar over every theme. The nav bar keeps the
+    // manifest's colour: Android reads it at install.
+    document.querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", getComputedStyle(root).getPropertyValue("--paper").trim());
   });
 });
 
