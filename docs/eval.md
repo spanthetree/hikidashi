@@ -9,6 +9,7 @@ How well search and tagging do, scored the same way at every release
 <!-- make_diagrams: eval-history -->
 | version | date | blended nDCG@10 | keyword nDCG@10 | negatives quiet | tag precision | what moved it |
 |---|---|---|---|---|---|---|
+| 0.28.0 | 2026-12-07 | 0.995 | 0.749 | 4/4 | 0.923 |  |
 | 0.27.4 | 2026-12-05 | 0.995 | 0.749 | 4/4 | 0.923 |  |
 | 0.27.3 | 2026-12-05 | 0.995 | 0.749 | 4/4 | 0.923 |  |
 | 0.27.2 | 2026-12-04 | 0.995 | 0.749 | 4/4 | 0.923 |  |
