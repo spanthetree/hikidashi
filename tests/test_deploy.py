@@ -207,7 +207,11 @@ if __name__ == "__main__":
         # page (ADR 0023), so the stacks must leave them empty unless the
         # user sets one.
         setting = re.compile(r"^\s*(HIKIDASHI_(?:METRICS|LOG_|SYSLOG|LOKI)\w*):\s*(.*)$", re.M)
-        for name in ("docker-compose.yml", "docker-compose.worker.yml", "docker-compose.server-only.yml"):
+        for name in (
+            "docker-compose.yml",
+            "docker-compose.worker.yml",
+            "docker-compose.server-only.yml",
+        ):
             for var, value in setting.findall((ROOT / name).read_text()):
                 self.assertEqual(value.strip(), f"${{{var}:-}}", f"{name}: {var}")
         for var, value in setting.findall(TRUENAS.read_text()):
