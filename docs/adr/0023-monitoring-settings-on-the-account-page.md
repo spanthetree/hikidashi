@@ -19,7 +19,8 @@ an admin cannot see from the app what is on.
   the server's `monitoring` row in the `setting` table (JSON, by variable
   name). A variable that is set, or its `_FILE`, wins, and the page shows it
   locked with its name. So a deployment that pins them in Compose keeps them
-  pinned.
+  pinned. An empty variable is not set, so the shipped compose files default
+  them all to empty, never to a value such as `off` or `info`.
 - **Secrets are write-only.** The metrics token and Loki's token and password
   are sealed with the server's secret key, as hosted AI keys are
   (`app/ai/secrets.py`), and only whether one is saved is ever sent back.

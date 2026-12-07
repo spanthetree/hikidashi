@@ -52,18 +52,20 @@ x-hosted-ai: &hosted-ai
 
 # Sending the log to syslog and Loki as well (#149; docs/operation.md#logging),
 # from every container, each labelled with its own name. All off when empty.
+# Leave them empty to set them on the Account page: a value here locks it
+# there (ADR 0023).
 x-logging: &logging
   HIKIDASHI_SYSLOG: ${HIKIDASHI_SYSLOG:-}
-  HIKIDASHI_SYSLOG_FORMAT: ${HIKIDASHI_SYSLOG_FORMAT:-rfc5424}
-  HIKIDASHI_SYSLOG_FACILITY: ${HIKIDASHI_SYSLOG_FACILITY:-local0}
+  HIKIDASHI_SYSLOG_FORMAT: ${HIKIDASHI_SYSLOG_FORMAT:-}
+  HIKIDASHI_SYSLOG_FACILITY: ${HIKIDASHI_SYSLOG_FACILITY:-}
   HIKIDASHI_LOKI_URL: ${HIKIDASHI_LOKI_URL:-}
   HIKIDASHI_LOKI_TOKEN: ${HIKIDASHI_LOKI_TOKEN:-}
   HIKIDASHI_LOKI_USER: ${HIKIDASHI_LOKI_USER:-}
   HIKIDASHI_LOKI_PASSWORD: ${HIKIDASHI_LOKI_PASSWORD:-}
   HIKIDASHI_LOKI_TENANT: ${HIKIDASHI_LOKI_TENANT:-}
   HIKIDASHI_LOKI_LABELS: ${HIKIDASHI_LOKI_LABELS:-}
-  HIKIDASHI_LOG_LEVEL: ${HIKIDASHI_LOG_LEVEL:-info}
-  HIKIDASHI_LOG_FORMAT: ${HIKIDASHI_LOG_FORMAT:-text}
+  HIKIDASHI_LOG_LEVEL: ${HIKIDASHI_LOG_LEVEL:-}
+  HIKIDASHI_LOG_FORMAT: ${HIKIDASHI_LOG_FORMAT:-}
 
 # A worker on new reels: its name, its share of the CPU, its models.
 x-worker: &worker
@@ -88,11 +90,12 @@ services:
       # Prometheus metrics at /metrics (#149; docs/operation.md#monitoring):
       # off, or on. A scrape sends HIKIDASHI_METRICS_TOKEN as a bearer token,
       # or, without one, comes from an address in HIKIDASHI_METRICS_ALLOW.
-      HIKIDASHI_METRICS: ${HIKIDASHI_METRICS:-off}
+      # Empty: set on the Account page instead (ADR 0023).
+      HIKIDASHI_METRICS: ${HIKIDASHI_METRICS:-}
       HIKIDASHI_METRICS_TOKEN: ${HIKIDASHI_METRICS_TOKEN:-}
       HIKIDASHI_METRICS_PORT: ${HIKIDASHI_METRICS_PORT:-}
       HIKIDASHI_METRICS_ALLOW: ${HIKIDASHI_METRICS_ALLOW:-}
-      HIKIDASHI_METRICS_REFRESH: ${HIKIDASHI_METRICS_REFRESH:-30}
+      HIKIDASHI_METRICS_REFRESH: ${HIKIDASHI_METRICS_REFRESH:-}
       HIKIDASHI_METRICS_PER_USER: ${HIKIDASHI_METRICS_PER_USER:-}
       # Accounts: none (everyone is the owner), local or proxy. See the README.
       HIKIDASHI_AUTH: ${HIKIDASHI_AUTH:-none}

@@ -201,3 +201,22 @@ class TestCompose(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_account_page_settings_default_empty(self):
+        # A value set in the environment locks the setting on the Account
+        # page (ADR 0023), so the stacks must leave them empty unless the
+        # user sets one.
+        setting = re.compile(r"^\s*(HIKIDASHI_(?:METRICS|LOG_|SYSLOG|LOKI)\w*):\s*(.*)$", re.M)
+        for name in (
+            "docker-compose.yml",
+            "docker-compose.worker.yml",
+            "docker-compose.server-only.yml",
+        ):
+            for var, value in setting.findall((ROOT / name).read_text()):
+                self.assertEqual(value.strip(), f"${{{var}:-}}", f"{name}: {var}")
+        for var, value in setting.findall(TRUENAS.read_text()):
+            self.assertIn(value.strip(), ('""', ""), f"truenas: {var}")
+        for name, t in templates().items():
+            for c in t.iter("Config"):
+                if re.match(r"HIKIDASHI_(METRICS|LOG_|SYSLOG|LOKI)", c.get("Target", "")):
+                    self.assertEqual(c.get("Default"), "", f"{name}: {c.get('Target')}")
