@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.28.1] — 2026-12-07
+
+### Fixed
+
+- **Logging and metrics can be set on the Account page on a Compose
+  install.** The compose files passed `HIKIDASHI_METRICS=off`, the log's
+  level and format, and syslog's format and facility with values, and a value
+  set in the environment locks its setting on the page. They now pass them
+  empty, as the TrueNAS app does. An `.env` that sets one still locks it.
+
 ## [0.28.0] — 2026-12-07
 
 ### Added
