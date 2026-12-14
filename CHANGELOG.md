@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.29.0] — 2026-12-14
+
+### Added
+
+- **The share page follows the reel you shared** (#166). After sharing from
+  Instagram it no longer stops at "Fetching it now…": it lists the stages
+  (fetch, transcribe, on-screen text, tag, recipes, embed) with a spinner,
+  tick or cross, shows the reel once it is fetched, and says when it is
+  ready. A failed fetch shows why, with **Try again**; a stage no worker is
+  running says so, rather than spinning. It checks every 2 seconds while on
+  screen. `GET /api/items/{shortcode}/progress`.
+
 ## [0.28.1] — 2026-12-07
 
 ### Fixed

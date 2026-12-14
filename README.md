@@ -63,6 +63,7 @@ remember. It runs on your own machine, with local models.
   OpenAI-compatible server, or an Ollama of your own), from the settings page or `hikidashi ai`.
 - **Add from your phone.** Install it as an app and share a reel to it from
   Instagram, or paste a link; an iOS Shortcut does the same on an iPhone.
+  The page that opens shows each step as it runs, and says when it's ready.
 - **Monitoring, if you want it.** Prometheus metrics, health checks, and the
   log to syslog or Loki, with a ready-made Grafana dashboard. All off by
   default, and switched on from the Account page or the environment.
