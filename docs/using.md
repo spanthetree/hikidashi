@@ -37,7 +37,10 @@ export only moves its save time back to when you saved it on Instagram.
 - **Share it.** Install Hikidashi on your phone (Android: Chrome's menu,
   **Install app** or **Add to Home screen**). It then shows up in the share
   sheet: in the Instagram app, **Share**, then **Hikidashi**. Browsers only
-  install a site served over HTTPS ([HTTPS](accounts.md#https)).
+  install a site served over HTTPS ([HTTPS](accounts.md#https)). The page
+  that opens follows the reel through each step (fetch, transcribe, tag and
+  so on) and says when it is ready, or why it failed. You don't have to
+  wait: it carries on if you close it.
 - **Add by link.** **Import**, above the grid, has a field for one link at a
   time. Paste a post or reel's link, or the whole message an app copied with
   it in.

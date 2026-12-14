@@ -255,6 +255,14 @@ export interface Stats {
 
 export type Stage = "enrich" | "asr" | "ocr" | "tag" | "recipe" | "embed";
 
+/** One reel at one stage (/api/items/{shortcode}/progress, #166). off: waiting,
+    and no worker runs that stage now. done includes having nothing to do. */
+export interface StageProgress {
+  stage: Stage;
+  state: "running" | "waiting" | "off" | "failed" | "done";
+  reason: string | null;
+}
+
 /** problem: running, but a stage it runs cannot. lost: it stopped checking in
     without saying it was stopping, so it crashed or was killed. */
 export type WorkerOverall = "problem" | "running" | "lost" | "stopped" | "none";
