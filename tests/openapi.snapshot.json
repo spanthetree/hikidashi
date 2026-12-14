@@ -30,6 +30,7 @@
  "GET /api/invites [Admin] read:admin",
  "GET /api/items [Library] read:library",
  "GET /api/items/{shortcode} [Library] read:library",
+ "GET /api/items/{shortcode}/progress [Library] read:library",
  "GET /api/items/{shortcode}/recipe/translation [Recipes & shopping] read:library",
  "GET /api/items/{shortcode}/similar [Library] read:library",
  "GET /api/logs [Admin] read:admin",

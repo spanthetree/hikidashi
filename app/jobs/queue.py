@@ -548,6 +548,61 @@ def queue(
     return out
 
 
+def progress(
+    conn: sqlite3.Connection, shortcode: str, *, cap: int = MAX_ATTEMPTS, now: float | None = None
+) -> list[dict[str, Any]]:
+    """One reel's way through the stages, for the share page (#166): each one
+    `running`, `waiting`, `off` (waiting, and no worker runs it now), `failed`
+    (with why) or `done`, which includes having nothing to do, like OCR for a
+    reel with speech. The same rules as `queue`, for one reel."""
+    now = time.time() if now is None else now
+    item = conn.execute(
+        f"SELECT state, fail_reason, {', '.join(REGISTRY[s].stamp for s in STAGES)}"
+        " FROM item WHERE shortcode = ?",
+        (shortcode,),
+    ).fetchone()
+    leased = {
+        r[0]
+        for r in conn.execute(
+            "SELECT stage FROM job_lease WHERE shortcode = ? AND expires_at > ?", (shortcode, now)
+        )
+    }
+    tries = {
+        r["stage"]: r
+        for r in conn.execute(
+            "SELECT stage, version, attempts, reason FROM job_attempt WHERE shortcode = ?",
+            (shortcode,),
+        )
+    }
+    off = unrunnable(conn, now=now)
+    state: dict[str, str] = {}
+    out = []
+    for s in STAGES:
+        info = REGISTRY[s]
+        tried = tries.get(s)
+        tried = tried if tried and tried["version"] == info.version else None
+        todo = shortcode in info.pending(conn, [shortcode])
+        held = any(
+            state[u] in ("running", "waiting", "off")
+            for u in info.upstream
+            if not (u in info.skippable and u in off)
+        )
+        reason = None
+        if todo and tried and tried["attempts"] >= cap:
+            state[s], reason = "failed", tried["reason"]
+        elif s == "enrich" and item["state"] == "failed":
+            # A fetch that failed for good is stamped, so no longer pending.
+            state[s], reason = "failed", item["fail_reason"]
+        elif todo and s in leased:
+            state[s] = "running"
+        elif todo or (held and item[info.stamp] < info.version):
+            state[s] = "off" if s in off else "waiting"
+        else:
+            state[s] = "done"
+        out.append({"stage": s, "state": state[s], "reason": reason})
+    return out
+
+
 def failures(
     conn: sqlite3.Connection, stage: str, *, cap: int = MAX_ATTEMPTS, limit: int = 20
 ) -> list[dict[str, Any]]:

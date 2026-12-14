@@ -416,6 +416,33 @@ class TestReadiness(JobsCase):
         self.clock.t += LEASE + 1
         self.assertEqual(self.counts("asr")["working"], 0)
 
+    def states(self, code):
+        return {p["stage"]: p["state"] for p in queue.progress(self.conn, code, now=self.clock())}
+
+    def test_one_reels_progress(self):
+        a = self.jobs()
+        self.assertEqual(set(self.states("AAA111").values()), {"off"})
+        a.check_in(stages=jobs.STAGES, started_at=self.clock())
+        self.assertEqual(self.states("AAA111")["enrich"], "waiting")
+        self.assertEqual(self.states("AAA111")["tag"], "waiting")
+        a.claim("enrich", 1)
+        self.assertEqual(self.states("AAA111")["enrich"], "running")
+        self.fetched("AAA111")
+        self.transcribed("AAA111")
+        a.release("enrich", ["AAA111"])
+        found = self.states("AAA111")
+        self.assertEqual((found["enrich"], found["asr"], found["tag"]), ("done", "done", "waiting"))
+
+    def test_a_failed_stage_says_why(self):
+        self.jobs().check_in(stages=jobs.STAGES, started_at=self.clock())
+        self.conn.execute(
+            """UPDATE item SET state = 'failed', fail_stage = 'fetch', fail_reason = 'gone',
+                   fetch_v = ? WHERE shortcode = 'AAA111'""",
+            (FETCH_V,),
+        )
+        first = queue.progress(self.conn, "AAA111", now=self.clock())[0]
+        self.assertEqual(first, {"stage": "enrich", "state": "failed", "reason": "gone"})
+
 
 class TestCheckIn(JobsCase):
     def test_running_stopped_and_lost(self):

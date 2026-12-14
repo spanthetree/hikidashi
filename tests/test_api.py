@@ -202,6 +202,7 @@ class TestIsolation(ApiCase):
             ("DELETE", "/api/items/BOBBY1/recipe", None),
             ("DELETE", "/api/items/BOBBY1", None),
             ("POST", "/api/items/BOBBY1/retry", None),
+            ("GET", "/api/items/BOBBY1/progress", None),
             ("GET", "/media/thumbs/BOBBY1.jpg", None),
         ):
             r = self.client.request(method, path, json=body)
@@ -772,6 +773,15 @@ class TestAddByLink(ApiCase):
         self.assertIn("NEWONE", self.codes())
         self.as_user(ALICE)
         self.assertNotIn("NEWONE", self.codes())
+
+    def test_the_share_page_follows_a_new_reel(self):
+        self.add(R + "NEWONE/")
+        r = self.client.get("/api/items/NEWONE/progress")
+        self.assertEqual(r.status_code, 200, r.text)
+        stages = r.json()["stages"]
+        self.assertEqual([s["stage"] for s in stages], list(self.main.STAGES))
+        # No worker is running in the tests: the fetch waits for one.
+        self.assertEqual(stages[0], {"stage": "enrich", "state": "off", "reason": None})
 
     def test_adding_twice_changes_nothing(self):
         self.add(R + "NEWONE/")
