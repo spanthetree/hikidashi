@@ -3,7 +3,7 @@ import type {
   Account, Answer, ApiToken, AuthState, ExportOptions, ImportResult, Invite, Item, ItemDetail, ItemGame, ItemPage,
   LogTail, Me, Monitoring,
   MyTokens, Named, WorkerToken,
-  PipelineState, PlacePage, Recipe, RecipeFacets, RecipeIn, ShoppingList, Stage, Stats, Tag, TagChoice,
+  PipelineState, PlacePage, Recipe, RecipeFacets, RecipeIn, ShoppingList, Stage, StageProgress, Stats, Tag, TagChoice,
 } from "./types";
 
 /* Pages anyone may open, signed in or not. Anywhere else, a 401 means the
@@ -193,6 +193,10 @@ export const addLink = (url: string) =>
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ url }),
   });
+
+/** Where one of your reels is in the pipeline: the share page follows it (#166). */
+export const getProgress = (shortcode: string) =>
+  api<{ stages: StageProgress[] }>(`/api/items/${encodeURIComponent(shortcode)}/progress`);
 
 /** Fetch a reel whose fetch failed again, now. Returns it as it is after. */
 export const retryFetch = (shortcode: string) =>

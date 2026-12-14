@@ -587,6 +587,15 @@ repeat is a no-op that answers `added: false`. Then it touches the wake file,
 and the workers fetch it like any new reel. A later export finds the row and
 only pulls `saved_at` back to the real save time.
 
+The `/share` page then follows the reel (#166): it polls
+`GET /api/items/{shortcode}/progress` every 2 seconds while it is on screen,
+until no stage is left to wait for. That is `queue.progress`, the same rules
+as the Pipeline page's counts for one reel: each stage `running` (a live
+lease), `waiting`, `off` (waiting, and no running worker can do that stage),
+`failed` (at the attempts cap, or a fetch that failed for good, with the
+reason) or `done`, which includes having nothing to do there. Only your own
+reels: someone else's is a 404, like the item itself.
+
 The service worker that makes the app installable caches the app shell only
 (the hashed build, the icons, `/`). It never answers for `/api/` or `/media/`,
 and pages come from the network first, so a new release is never hidden

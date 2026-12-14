@@ -1356,6 +1356,18 @@ def ask_library(user: Me, q: str = Query(..., min_length=2, max_length=500)) -> 
     }
 
 
+@app.get("/api/items/{shortcode}/progress")
+def item_progress(shortcode: str, user: Me) -> dict[str, Any]:
+    """Your reel's way through the stages, for the share page to follow
+    (#166). Each stage running, waiting, off, failed or done."""
+    conn = db()
+    if not conn.execute(
+        "SELECT 1 FROM user_item WHERE shortcode = ? AND user_id = ?", (shortcode, user.id)
+    ).fetchone():
+        raise HTTPException(404, NOT_HERE)
+    return {"stages": job_queue.progress(conn, shortcode)}
+
+
 @app.get("/api/items/{shortcode}/similar")
 def item_similar(shortcode: str, user: Me, limit: int = Query(12, ge=1, le=48)) -> dict[str, Any]:
     """The reels in your library closest to this one in meaning: more like
