@@ -45,7 +45,14 @@ class TestResolve(unittest.TestCase):
         self.assertIsNone(self.resolve("icon.svgg"))
 
     def test_backend_paths_never_fall_back_to_the_app(self):
-        for path in ("api", "api/nope", "media", "media/thumbs/x.jpg"):
+        for path in (
+            "api",
+            "api/nope",
+            "media",
+            "media/thumbs/x.jpg",
+            "mcp",
+            ".well-known/oauth-protected-resource/mcp",
+        ):
             self.assertIsNone(self.resolve(path), path)
 
     def test_no_escape_from_the_web_root(self):

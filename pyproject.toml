@@ -39,6 +39,9 @@ server = [
     "argon2-cffi==25.1.0",    # local account passwords; app/accounts imports it lazily
     "cryptography==50.0.2",   # API keys encrypted at rest (#125); app/ai/secrets.py imports it lazily
     "prometheus-client==0.23.1",  # /metrics (#149); app/metrics imports it only when it is on
+    # /mcp, the library for AI assistants (#54); app/api/mcp.py. On 3.14 it needs a
+    # newer Starlette than this FastAPI takes, so there the endpoint is off.
+    "mcp==2.4.1 ; python_version < '3.14'",
 ]
 # ASR. OCR shells out to tesseract, and tag and recipe talk to Ollama over
 # HTTP, so they need nothing more.

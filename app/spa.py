@@ -19,9 +19,11 @@ REVALIDATE = "no-cache"
 
 # Paths that belong to the backend. A miss under these is a real 404, never a
 # page: a mistyped API call must not come back as HTML with a 200.
-BACKEND = ("api/", "media/")
+# /.well-known/ too: an MCP client refused at /mcp looks there for an OAuth
+# server (#54), and a page would read as a broken one.
+BACKEND = ("api/", "media/", "mcp/", ".well-known/")
 # And these, whole: with metrics off (#149), /metrics is a 404, not the app.
-BACKEND_PATHS = ("api", "media", "metrics")
+BACKEND_PATHS = ("api", "media", "metrics", "mcp")
 
 
 def resolve(root: Path, path: str) -> tuple[Path, str] | None:
