@@ -20,7 +20,8 @@ search needs out of each reel. Everything heavy runs on your own hardware,
 unless someone switches a hosted AI API on. Six things leave the machine,
 and four of them only if you configure them. Metrics are pulled, never sent:
 a collector you run scrapes `/metrics` when `HIKIDASHI_METRICS=on`, or when
-metrics are switched on on the Account page.
+metrics are switched on on the Account page. An AI assistant asks too, at
+`/mcp`, and what it is told goes on to the provider behind it.
 
 ```mermaid
 flowchart LR
@@ -37,6 +38,8 @@ flowchart LR
   blogs[("recipe pages<br/>a caption links to")]
   logsink[("syslog, Loki<br/>your log server")]
   prom(["Prometheus<br/>your collector"])
+  assistant(["AI assistant<br/>your MCP client"])
+  aiprov[("the assistant's<br/>AI provider")]
 
   person -- "HTTPS: pages, API, media" --> server
   person -. "tiles, from the browser" .-> tiles
@@ -51,16 +54,19 @@ flowchart LR
   server -. "log lines, redacted, if set" .-> logsink
   workers -. "log lines, redacted, if set" .-> logsink
   prom -. "scrapes /metrics, if on" .-> server
+  assistant -. "asks /mcp, with your token" .-> server
+  assistant -. "what it was told" .-> aiprov
 ```
 
 | Outside | Who calls it | What goes out | Off by |
 |---|---|---|---|
 | Instagram, through yt-dlp | the server's enrich stage | a permalink. No login, no cookies: public posts only | not enriching (`HIKIDASHI_LOCAL_STAGES` without `enrich`) |
-| A Nominatim geocoder | the server's places locator | the place names read from captions | default: `HIKIDASHI_GEOCODER` is empty |
+| A Nominatim geocoder | the server's places locator | the place names read from captions, and a place someone types on the map or an assistant asks for saves near | default: `HIKIDASHI_GEOCODER` is empty |
 | Map tiles | your browser, on the map view | the tile coordinates you look at | `HIKIDASHI_TILES` pointing at your own |
 | A recipe page a caption links to (#114) | the server, when an incomplete recipe is opened | a request for that one page: the server's address, and that someone saved a post linking to it | `HIKIDASHI_RECIPE_FETCH=off` ([ADR 0020](adr/0020-fetch-incomplete-recipes.md)) |
 | A syslog server or Loki (#149) | every process: the server, each worker, a remote worker from its own machine | log lines, with tokens, keys, passwords, query strings and invite tokens taken out first. No caption, transcript or username is logged | default: `HIKIDASHI_SYSLOG` and `HIKIDASHI_LOKI_URL` are empty, and nothing is set on the Account page ([logging](operation.md#logging)) |
 | Hosted AI providers (#116, #125) | the server's worker, for each API that is switched on; or a hosted worker on another machine | a reel's audio (transcription), its cover and five frames (on-screen text), and its caption, hashtags, transcript and on-screen text (tags and recipes) | default: every switch is off, and env never turns one on ([ADR 0019](adr/0019-hosted-ai-behind-a-switch.md)) |
+| The provider behind an AI assistant you connect (#54) | the assistant, not Hikidashi | what its tools returned: summaries, tags, collections, recipes and places, the text around a match, and a caption, transcript or on-screen text it asked for | giving no assistant a token. With `HIKIDASHI_AUTH=none`, anyone who can reach the server can ask, as with the API ([ADR 0024](adr/0024-mcp-endpoint-for-assistants.md)) |
 
 Installing and updating under Docker pulls the images from GitHub's
 registry, `ghcr.io/spanthetree` ([#77](https://github.com/spanthetree/hikidashi/issues/77)): an image pull, with nothing of your
@@ -208,8 +214,8 @@ flowchart LR
 Set `HIKIDASHI_ORIGIN` to the address browsers use, so the cross-site check and
 the `Secure` cookie flag see the proxy's scheme and host rather than its own.
 
-A script with an API token needs no login either: let `/api/` through for a
-request with an `Authorization: Bearer` header, and it reaches the app with no
+A script or an AI assistant with an API token needs no login either: let `/api/`
+and `/mcp` through for a request with an `Authorization: Bearer` header, and it reaches the app with no
 user header, where the token says who it is. A user header from the proxy, if
 there is one, wins over the token.
 
@@ -642,6 +648,15 @@ checks the session or the token's scope itself.
 public internet, redirects included, so a caption can't make the server reach
 into its own network ([ADR 0020](adr/0020-fetch-incomplete-recipes.md)).
 
+**AI assistants** (#54, `app/api/mcp.py`). `/mcp` answers MCP's streamable
+HTTP with six read-only tools, for the owner of an API token with
+`read:library`. `current_user` and the scope check run before the protocol
+library sees the request, and each tool calls the API's own route function as
+that user, so the scoping is the API's. There are no sessions. `hikidashi
+mcp` is a stdio bridge to the same endpoint and holds no rules of its own.
+Captions and transcripts are other people's text: the server tells the client
+to treat them as quotations ([ADR 0024](adr/0024-mcp-endpoint-for-assistants.md)).
+
 **What a remote worker can make true.** It sends what its model said; the
 server records it with the stage's own `record`. For a reel's game that means
 the server, not the worker, checks the title against the reel's text, so a
@@ -684,7 +699,7 @@ never a token in the URL. A person makes their own on Your account (or `hikidash
 token make`), picks its scopes and a life of 30 days at most, and sees it once;
 the database keeps its SHA-256 in `api_token`, as it does a session's. A
 token acts as its owner and reads only their library. `read:library` allows
-`GET` and `HEAD` there, `write:library` the rest too; `read:admin` and
+`GET` and `HEAD` there, and `/mcp`; `write:library` the rest too; `read:admin` and
 `write:admin` do the same for admin routes, and count only while the owner is
 an admin, checked on every request. Changing a password, signing out
 everywhere, and making or revoking tokens need a person signed in: no token

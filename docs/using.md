@@ -7,6 +7,7 @@ A tour of the web app. [Back to the README](../README.md)
 - [A reel](#a-reel)
 - [Recipes and the shopping list](#recipes-and-the-shopping-list)
 - [Places and the map](#places-and-the-map)
+- [From an AI assistant](#from-an-ai-assistant)
 - [The pipeline and logs](#the-pipeline-and-logs)
 - [Settings](#settings)
 
@@ -183,6 +184,69 @@ OpenStreetMap's tile servers, which see the area you look at. Set
 
 Over plain HTTP, browsers don't allow **Near me**; it works over HTTPS and on
 `localhost`.
+
+## From an AI assistant
+
+Claude, and any other client that speaks
+[MCP](https://modelcontextprotocol.io), can search your library and answer
+from it: "that ramen place in Osaka I saved last year", "a pasta I saved that
+takes under 20 minutes and has no nuts". It can read, and change nothing.
+
+> **What leaves your machine:** whatever the assistant looks up goes to the AI
+> provider it uses. That is summaries, tags, recipes and places, and the full
+> caption, transcript or on-screen text when it asks for them.
+
+1. Make an API token with **read:library** on your account page
+   ([tokens](accounts.md#api-tokens)), or with
+   `./hikidashi token make assistant --user alice --scope read:library`.
+   Without accounts (`HIKIDASHI_AUTH=none`) you need none: leave the token out.
+2. Connect the client, in one of two ways.
+
+   **It can call a URL.** Give it `/mcp` on your server. In Claude Code:
+
+   ```bash
+   claude mcp add --transport http hikidashi http://localhost:8080/mcp \
+     --header "Authorization: Bearer hk_api_…"
+   ```
+
+   **It starts a program** (Claude Desktop's `claude_desktop_config.json`, and
+   most others). Use `hikidashi mcp`, from a checkout:
+
+   ```json
+   {
+     "mcpServers": {
+       "hikidashi": {
+         "command": "/path/to/hikidashi/hikidashi",
+         "args": ["mcp"],
+         "env": { "HIKIDASHI_API_TOKEN": "hk_api_…" }
+       }
+     }
+   }
+   ```
+
+   It asks the server on this machine. For one elsewhere, use
+   `"args": ["--uv", "mcp", "--server", "http://nas.lan:8080"]`; this needs uv,
+   but not the rest of Hikidashi's setup.
+
+The server has to be running. A token lasts 30 days at most: when the assistant
+reports a 401, make a new one and put it in the same place.
+
+| Tool | What it answers |
+|---|---|
+| `search_saves` | saves matching words or a description, by tag, collection, video or image |
+| `get_save` | one save: summary, tags, recipe, places; caption, transcript and on-screen text on request |
+| `list_recipes` | recipes with and without ingredients, within a time |
+| `list_places` | places on the map, nearest first to a town or address if you name one |
+| `list_tags`, `list_collections` | what there is to narrow by |
+
+- **Ingredients are whole words or groups.** "egg" doesn't match "eggs", so an
+  assistant is told to leave things out by group (Eggs, Dairy, Nuts, …). Read
+  the recipe yourself before relying on that for an allergy.
+- **"Near" uses the geocoder** if one is set up ([the map](#places-and-the-map)):
+  the place you name is looked up there.
+- **Behind a signing-in proxy**, let `/mcp` through for requests with an
+  `Authorization` header.
+- Hosted apps that connect only through OAuth can't use it.
 
 ## The pipeline and logs
 

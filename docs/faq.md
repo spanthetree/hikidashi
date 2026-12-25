@@ -49,7 +49,9 @@ text, tagging, recipes and search all run locally, unless someone switches a
 hosted AI API on (Account → AI providers). Then, for the reels that API takes,
 the audio, a few frames and the reel's text go to the provider chosen for
 each stage ([what is sent where](operation.md#hosted-ai)). Every switch is off
-until someone turns it on, and search always stays local. Hikidashi itself sends no
+until someone turns it on, and search always stays local. If you connect an
+[AI assistant](using.md#from-an-ai-assistant), what it looks up in your library
+goes to the AI provider it uses. Hikidashi itself sends no
 telemetry. [Architecture](architecture.md#context) lists every outside call.
 
 ## What hardware do I need?

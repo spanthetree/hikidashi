@@ -674,12 +674,46 @@ sequenceDiagram
 | the token is well formed, known, not expired, and its owner not disabled | `accounts.find_token` | 401 `invalid_token` |
 | an API token, not a worker token | `from_token` | 401 `invalid_token` |
 | `read:` for `GET` and `HEAD`, `write:` otherwise, of `library` on library routes and `admin` on admin routes | `library_user`, `admin` | 403 `insufficient_scope`, naming the scope |
+| `read:library` for `/mcp`, though every call is a `POST`: none changes anything | `mcp_reader` | 403 `insufficient_scope` |
 | `admin` scopes count only while the owner is an admin, every request | `Token.grants` | 403, as if the scope were missing |
 | a password, signing out everywhere, making or revoking a token | `by_session` | 403: a token cannot |
 
 The `/api/stats` worker summary and exporting someone else's library are
 admin reach inside library routes: a token needs `read:admin` for them too. A
 token is never read from the URL, where logs would keep it.
+
+### From an AI assistant: MCP
+
+`POST /mcp` takes the same token (#54, [ADR 0024](adr/0024-mcp-endpoint-for-assistants.md)).
+How to connect one is in [Using Hikidashi](using.md#from-an-ai-assistant).
+
+```mermaid
+sequenceDiagram
+  participant C as MCP client
+  participant B as hikidashi mcp
+  participant R as /mcp
+  participant T as tool
+  participant DB as SQLite
+
+  opt a client that starts a program
+    C->>B: a JSON-RPC message, on stdin
+    B->>R: POST, with HIKIDASHI_API_TOKEN
+  end
+  C->>R: or POST /mcp itself (Authorization: Bearer hk_api_…)
+  R->>R: same origin or no browser, token, read:library
+  alt refused
+    R-->>C: 401 or 403, as the API (through the bridge, a JSON-RPC error)
+  else
+    R->>T: the MCP SDK calls the tool, as the token's owner
+    T->>DB: the API route's own function: … AND library.mine(owner)
+    T-->>C: one JSON answer, and nothing kept
+  end
+```
+
+A tool that can't answer (a shortcode not in this library, no geocoder set)
+says why in a tool error the assistant can read. The SDK is imported on the first
+request. On Python 3.14 it can't be installed beside this FastAPI, and `/mcp`
+is a 501.
 
 ## Monitoring
 
