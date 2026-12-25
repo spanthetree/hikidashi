@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.30.2] — 2026-12-25
+
+### Fixed
+
+- **The worker images no longer carry a withdrawn PyAV.** `av` 19.0.1, which
+  faster-whisper installs, was pulled from PyPI for a memory corruption bug in
+  decoding audio; it is now 19.0.2. Hikidashi decodes audio with ffmpeg and
+  hands Whisper the samples, so transcription didn't go through the faulty
+  code. The server image never had it.
+
 ## [0.30.1] — 2026-12-25
 
 ### Changed
