@@ -239,11 +239,42 @@ reports a 401, make a new one and put it in the same place.
 | `list_places` | places on the map, nearest first to a town or address if you name one |
 | `list_tags`, `list_collections` | what there is to narrow by |
 
+### Things to ask
+
+Ask in your own words, in any language the assistant speaks; it picks the
+tools. Naming Hikidashi, or "my saves", tells it where to look.
+
+| Ask | What it uses |
+|---|---|
+| "Find the reel I saved about fixing a squeaky floor, and tell me what it says to do." | `search_saves`, then `get_save` for the transcript |
+| "What have I saved lately? Group the last 30 by theme." | `search_saves` with no words: the newest first |
+| "What can I cook from my saves with chicken and no dairy?" | `list_recipes` |
+| "Plan four dinners from my saved recipes, with one shopping list sorted by aisle." | `list_recipes`, then `get_save` for each |
+| "Halve the brownie recipe I saved, with the amounts in grams." | `search_saves`, then `get_save` |
+| "I have a day in Kyoto. Which places I saved are there, and in what order should I visit them?" | `list_places`, once [the map](#places-and-the-map) is set up |
+| "Compare what my saved videos say about sourdough starters. Where do they disagree?" | `search_saves`, then `get_save` for each transcript |
+| "Which of my categories are the biggest, and what is in the largest?" | `list_tags`, then `search_saves` |
+
+With other tools connected, an assistant can carry an answer further: put the
+four dinners in your calendar, or write the Kyoto day to a note. Those go
+through the other tools. Hikidashi itself stays read-only, so "tag these" or
+"add this link" won't work here; do that in the app.
+
+For a question that needs many saves, say how many to read ("the ten best
+matches"): one search returns 100 at most, and each transcript is more text for
+the assistant to take in.
+
+### Good to know
+
 - **Ingredients are whole words or groups.** "egg" doesn't match "eggs", so an
   assistant is told to leave things out by group (Eggs, Dairy, Nuts, …). Read
   the recipe yourself before relying on that for an allergy.
-- **"Near" uses the geocoder** if one is set up ([the map](#places-and-the-map)):
-  the place you name is looked up there.
+- **A time limit leaves out recipes that don't say how long they take**, and
+  many posts don't. If "under 30 minutes" finds little, ask without it and let
+  the assistant judge from the steps.
+- **"Near" needs the geocoder** ([the map](#places-and-the-map)): the place you
+  name is looked up there. With none set up, the assistant is told so. It can
+  still list places already on the map, with their addresses.
 - **Behind a signing-in proxy**, let `/mcp` through for requests with an
   `Authorization` header.
 - Hosted apps that connect only through OAuth can't use it.

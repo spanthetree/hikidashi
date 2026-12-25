@@ -368,6 +368,16 @@ refused as cross-site. Point remote workers at the new address too
 (`HIKIDASHI_SERVER=https://hikidashi.home.example.com`); their tokens stay
 the same.
 
+## An AI assistant
+
+Claude and other MCP clients can search this library at
+`http://<server>:8080/mcp`, or `/mcp` on the [HTTPS](#https) address. It is part
+of the **Hikidashi** container: there is nothing more to install or map. Make a
+token with **read:library** on your account page, then
+[connect the assistant](using.md#from-an-ai-assistant) on your own computer. If
+your proxy signs people in, it has to
+[let `/mcp` through](accounts.md#behind-a-sign-in-proxy).
+
 ## Monitoring
 
 To graph Hikidashi in a Prometheus or Grafana you already run on Unraid, set

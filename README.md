@@ -164,7 +164,15 @@ Claude Desktop, and other clients that start a program:
 }
 ```
 
-It can search and read, and change nothing. What it reads goes to the AI
+Then ask, for example:
+
+- "Plan four dinners from my saved recipes, with no dairy, and write one
+  shopping list."
+- "I have a day in Kyoto. Which places I saved are there?" (with the map set up)
+- "Compare what my saved videos say about sourdough starters."
+
+[More things to ask](docs/using.md#things-to-ask). It can search and read, and
+change nothing. What it reads goes to the AI
 provider behind it. [More on assistants](docs/using.md#from-an-ai-assistant).
 
 ### Requirements

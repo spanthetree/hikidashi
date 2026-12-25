@@ -12,6 +12,7 @@
 - [How do new saves get in?](#how-do-new-saves-get-in)
 - [What if a post is deleted from Instagram?](#what-if-a-post-is-deleted-from-instagram)
 - [Can several people use one server?](#can-several-people-use-one-server)
+- [Can I use it from Claude or another AI assistant?](#can-i-use-it-from-claude-or-another-ai-assistant)
 - [Can I use it on my phone?](#can-i-use-it-on-my-phone)
 - [How do I back it up?](#how-do-i-back-it-up)
 
@@ -112,6 +113,15 @@ caption from the export.
 Yes. With accounts on, everyone gets a private library, and reels saved by
 more than one person are downloaded and processed once
 ([accounts and access](accounts.md)).
+
+## Can I use it from Claude or another AI assistant?
+
+Yes, from one that speaks MCP and can send a token or start a program, such as
+Claude Code or Claude Desktop. It can search your library and read your saves,
+recipes and places, and change nothing.
+[Connecting one](using.md#from-an-ai-assistant), and
+[things to ask](using.md#things-to-ask). Hosted apps that connect only through
+OAuth can't use it.
 
 ## Can I use it on my phone?
 
