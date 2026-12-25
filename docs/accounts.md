@@ -53,6 +53,10 @@ takes the user from the proxy's `Remote-User` header
 proxy can reach the port. A name with no account is refused unless
 `HIKIDASHI_PROXY_CREATES=1`.
 
+Scripts and AI assistants can't fill in the proxy's sign-in page. Let `/api/`
+and `/mcp` past it for requests with an `Authorization: Bearer` header:
+Hikidashi checks the [token](#api-tokens) itself.
+
 ## API tokens
 
 Scripts, monitors and assistants sign in with an API token. Make one on
@@ -77,7 +81,8 @@ wraps `/api/me/tokens` and `/api/tokens`, `ai --server` the
 
 **An AI assistant** (Claude and other MCP clients) searches your library at
 `/mcp`, with a `read:library` token: see
-[connecting one](using.md#from-an-ai-assistant).
+[connecting one](using.md#from-an-ai-assistant) and
+[things to ask](using.md#things-to-ask).
 
 A token acts as you and reads only your library: `read:library` reads it, and
 `write:library` may change it too. `read:ai` and `write:ai` are for your

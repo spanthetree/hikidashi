@@ -60,6 +60,7 @@ Each command is a module run with `python -m`, and the wrapper only picks how:
 | `recipe` | `uv run python -m app.recipes` | `docker compose exec worker python -m app.recipes` |
 | `embed` | `uv run python -m app.embed` | `docker compose exec app python -m app.embed` |
 | `places` | `uv run python -m app.places` | `docker compose exec app python -m app.places` |
+| `mcp` | `uv run python -m app.mcp` | `docker compose exec -T -e HIKIDASHI_API_TOKEN app python -m app.mcp` |
 | `worker` | `uv run python -m app.jobs` | `docker compose up -d server-worker worker` |
 
 `uv run hikidashi <command>` and `docker compose exec <service> hikidashi

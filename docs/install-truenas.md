@@ -151,6 +151,13 @@ under **Security Context**, the dataset as a host path at `/data` on each,
 and `hikidashi worker --log server-worker.log` as the server-worker's
 command. Use it only if YAML is unavailable.
 
+## An AI assistant
+
+Claude and other MCP clients can search this library at
+`http://<truenas>:8080/mcp`. It is part of the app: there is nothing more to
+install. Make a token with **read:library** on your account page, then
+[connect the assistant](using.md#from-an-ai-assistant) on your own computer.
+
 ## Monitoring
 
 `HIKIDASHI_METRICS: "on"` in the app's environment serves Prometheus metrics
