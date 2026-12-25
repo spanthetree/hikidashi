@@ -6,7 +6,7 @@
 #   ./hikidashi [--uv | --docker] <pipeline command> [flags]
 #
 # Pipeline commands (import, enrich, transcribe, ocr, tag, recipe, embed,
-# places, pipeline, worker), user, token and export are handed to the
+# places, pipeline, worker), user, token, export and mcp are handed to the
 # `hikidashi` CLI: `uv run hikidashi ...`, or `docker compose exec <service>
 # hikidashi ...` in the container whose image has the command's tools:
 # worker for transcribe, ocr, tag and recipe, app for the rest. This script
@@ -63,6 +63,10 @@ accounts:
 export:
   export <format> [--user NAME] <out>
                            write recipes or the library out for other tools
+
+AI assistants:
+  mcp [--server URL]       let an assistant on this machine search the library,
+                           over stdin and stdout; HIKIDASHI_API_TOKEN says whose
 
 \`./hikidashi <command> --help\` lists a pipeline command's flags.
 
@@ -443,9 +447,10 @@ HIKIDASHI_SERVER set (see docs/remote-workers.md)"
 	tty=-T
 	if [ -t 0 ] && [ -t 1 ]; then tty=; fi
 	# The container has the environment it was started with. These are the
-	# ones a single run can set: HIKIDASHI_GEOCODER=public ./hikidashi places.
+	# ones a single run can set: HIKIDASHI_GEOCODER=public ./hikidashi places,
+	# and the token an AI assistant starts `mcp` with.
 	env=
-	for var in HIKIDASHI_GEOCODER HIKIDASHI_GEOCODER_DELAY; do
+	for var in HIKIDASHI_GEOCODER HIKIDASHI_GEOCODER_DELAY HIKIDASHI_API_TOKEN; do
 		if printenv "$var" >/dev/null; then env="$env -e $var"; fi
 	done
 	rc=0
@@ -496,7 +501,7 @@ case $MODE:$cmd in
 		exec docker compose logs "$service"
 		;;
 
-	*:import | *:enrich | *:transcribe | *:ocr | *:tag | *:recipe | *:embed | *:places | *:pipeline | *:worker | *:user | *:token | *:export)
+	*:import | *:enrich | *:transcribe | *:ocr | *:tag | *:recipe | *:embed | *:places | *:pipeline | *:worker | *:user | *:token | *:export | *:mcp)
 		if [ "$MODE" = uv ]; then
 			exec uv run hikidashi "$cmd" "$@"
 		fi

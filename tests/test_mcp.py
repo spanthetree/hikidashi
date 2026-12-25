@@ -1,14 +1,19 @@
-"""The MCP endpoint (#54): one person's library, read-only."""
+"""The MCP endpoint and its stdio bridge (#54): one person's library, read-only."""
 
 import dataclasses
 import importlib.util
+import io
 import json
+import threading
 import time
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from typing import Any
 from unittest import mock
 
 from app import accounts
 from app.db import open_db
+from app.mcp.__main__ import Bridge, main, serve
 from app.places import worker
 from app.places.geocoder import Located
 from app.recipes import service as recipes
@@ -277,6 +282,88 @@ class TestMatched(unittest.TestCase):
         self.assertTrue(got["text"].startswith("…"))
         self.assertTrue(got["text"].endswith("miso ramen here"))
         self.assertIsNone(matched(texts, "carburettor"))
+
+
+class TestBridge(unittest.TestCase):
+    """`hikidashi mcp`, against a server that says what it is told to."""
+
+    def setUp(self):
+        self.replies: list[tuple[int, Any]] = [(200, {"jsonrpc": "2.0", "id": 1, "result": {}})]
+        self.seen: list[tuple[str, dict[str, str], str]] = []
+        case = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_POST(self):
+                body = self.rfile.read(int(self.headers["Content-Length"]))
+                case.seen.append((self.path, dict(self.headers), body.decode()))
+                code, reply = case.replies.pop(0)
+                self.send_response(code)
+                self.end_headers()
+                if reply is not None:
+                    self.wfile.write(json.dumps(reply).encode())
+
+            def log_message(self, *args):
+                pass
+
+        self.http = HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(self.http.server_close)
+        self.addCleanup(self.http.shutdown)
+        threading.Thread(target=self.http.serve_forever, daemon=True).start()
+        self.url = f"http://127.0.0.1:{self.http.server_port}"
+
+    def run_lines(self, *msgs, token="hk_api_x"):
+        out = io.StringIO()
+        lines = [m if isinstance(m, str) else json.dumps(m, ensure_ascii=False) for m in msgs]
+        serve(Bridge(self.url + "/", token), lines, out)
+        return [json.loads(line) for line in out.getvalue().splitlines()]
+
+    def test_a_message_goes_through_as_it_came(self):
+        msg = rpc("tools/call", {"name": "get_save", "arguments": {"shortcode": "日本"}})
+        self.assertEqual(self.run_lines(msg), [{"jsonrpc": "2.0", "id": 1, "result": {}}])
+        [(path, headers, body)] = self.seen
+        self.assertEqual((path, json.loads(body)), ("/mcp", msg))
+        headers = {k.lower(): v for k, v in headers.items()}
+        self.assertEqual(headers["authorization"], "Bearer hk_api_x")
+        self.assertEqual(headers["mcp-method"], "tools/call")
+        self.assertEqual(headers["mcp-name"], "get_save")
+
+    def test_the_agreed_version_is_sent_from_then_on(self):
+        settled = {"jsonrpc": "2.0", "id": 1, "result": {"protocolVersion": "2025-06-18"}}
+        self.replies = [(200, settled), (202, None), (200, settled)]
+        note = {"jsonrpc": "2.0", "method": "notifications/initialized"}
+        out = self.run_lines(rpc("initialize"), note, rpc("tools/list"))
+        self.assertEqual(len(out), 2, "a notification has no answer")
+        versions = [
+            {k.lower(): v for k, v in h.items()}.get("mcp-protocol-version")
+            for _, h, _ in self.seen
+        ]
+        self.assertEqual(versions, [None, "2025-06-18", "2025-06-18"])
+
+    def test_a_refusal_is_an_error_with_the_servers_words(self):
+        self.replies = [(401, {"detail": "That token has expired."}), (502, None)]
+        refused, down = self.run_lines(rpc("tools/list", msg_id=7), rpc("tools/list", msg_id=8))
+        self.assertEqual(refused["id"], 7)
+        self.assertIn("401: That token has expired.", refused["error"]["message"])
+        self.assertIn("HIKIDASHI_API_TOKEN", refused["error"]["message"])
+        self.assertTrue(down["error"]["message"].startswith("502"))
+
+    def test_no_server_and_no_json(self):
+        self.http.shutdown()
+        self.http.server_close()
+        bad, gone = self.run_lines("not json", rpc("tools/list"))
+        self.assertEqual(bad["error"]["code"], -32700)
+        self.assertIn(f"No answer from Hikidashi at {self.url}/mcp", gone["error"]["message"])
+
+    def test_the_command_takes_its_token_from_the_environment(self):
+        out = io.StringIO()
+        with (
+            mock.patch("sys.stdin", io.StringIO(json.dumps(rpc("tools/list")) + "\n")),
+            mock.patch("sys.stdout", out),
+            mock.patch.dict("os.environ", HIKIDASHI_API_TOKEN="hk_api_env"),
+        ):
+            self.assertEqual(main(["--server", self.url]), 0)
+        self.assertEqual(self.seen[0][1]["Authorization"], "Bearer hk_api_env")
+        self.assertEqual(json.loads(out.getvalue())["id"], 1)
 
 
 if __name__ == "__main__":

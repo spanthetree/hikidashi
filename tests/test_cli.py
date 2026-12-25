@@ -49,6 +49,7 @@ class TestDispatch(unittest.TestCase):
             ("places", "app.places"),
             ("export", "app.export"),
             ("worker", "app.jobs"),
+            ("mcp", "app.mcp"),
         ]:
             _, _, imp = self.run_main([name])
             imp.assert_called_once_with(module + ".__main__")

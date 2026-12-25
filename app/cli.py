@@ -44,6 +44,7 @@ COMMANDS = {
     "export": ("app.export", "write recipes or the library out for other tools"),
     "worker": ("app.jobs", "run the stages on new reels as they arrive"),
     "ai": ("app.ai", "hosted AI: providers, keys, the switch, budget and usage"),
+    "mcp": ("app.mcp", "let an AI assistant on this machine search the library"),
 }
 
 # After an optional import. Each stage feeds the next; OCR waits on transcripts,
@@ -69,7 +70,7 @@ LOCK = "pipeline.lock"
 REMOTE_COMMANDS = {"transcribe": "asr", "ocr": "ocr", "tag": "tag", "recipe": "recipe"}
 SERVER_COMMANDS = ("import", "enrich", "embed", "places", "user", "token", "export")
 # `ai` runs anywhere: on the host it opens the database, and with --server it
-# goes through the server's routes (#125).
+# goes through the server's routes (#125). `mcp` only ever asks a server (#54).
 
 
 class Busy(Exception):
