@@ -75,6 +75,10 @@ Most `hikidashi` commands that touch the library call these routes: `token`
 wraps `/api/me/tokens` and `/api/tokens`, `ai --server` the
 `/api/admin/settings/providers` and `/api/me/providers` routes.
 
+**An AI assistant** (Claude and other MCP clients) searches your library at
+`/mcp`, with a `read:library` token: see
+[connecting one](using.md#from-an-ai-assistant).
+
 A token acts as you and reads only your library: `read:library` reads it, and
 `write:library` may change it too. `read:ai` and `write:ai` are for your
 hosted AI settings (`hikidashi ai --server`); write spends money, so it is

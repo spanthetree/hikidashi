@@ -6,6 +6,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.30.0] — 2026-12-25
+
+### Added
+
+- **AI assistants can search your library** (#54). Claude and other MCP
+  clients connect to `/mcp` on the server, or start `./hikidashi mcp`, with an
+  API token that has `read:library`. Six read-only tools: search, open a save,
+  and list recipes, places, tags and collections. A token reaches its owner's
+  library only. What an assistant reads goes to the AI provider it uses.
+  [Connecting one](docs/using.md#from-an-ai-assistant). A proxy that signs
+  people in has to let `/mcp` through, as it does `/api/`.
+
 ## [0.29.0] — 2026-12-14
 
 ### Added

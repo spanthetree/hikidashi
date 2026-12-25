@@ -44,7 +44,7 @@ On Unraid and TrueNAS the same settings are fields in the template or the YAML
 | `HIKIDASHI_OPENAI_BASE_URL`, `HIKIDASHI_OPENAI_API_KEY` | *(empty)* | Hosted AI: an OpenAI-compatible server of your own (Speaches, vLLM, LiteLLM, LocalAI), for the `compatible` provider |
 | `HIKIDASHI_HOSTED_BUDGET` | *(empty)* | Hosted AI: USD a month for the server's API (or a hosted worker's); required to turn it on |
 | `HIKIDASHI_SECRET_KEY` | *(empty)*: `data/secret.key` | Encrypts the API keys saved on the settings page. The same in every container on a library |
-| `HIKIDASHI_API_TOKEN` | *(empty)* | `hikidashi ai --server`: an API token with `read:ai` and `write:ai`; unset, it asks |
+| `HIKIDASHI_API_TOKEN` | *(empty)* | `hikidashi ai --server`: an API token with `read:ai` and `write:ai`; unset, it asks. `hikidashi mcp`: one with `read:library` ([AI assistants](using.md#from-an-ai-assistant)) |
 | `COMPOSE_FILE` | `docker-compose.yml` | Docker: `docker-compose.yml:docker-compose.server-only.yml` leaves the worker container out, for a server whose heavy stages run on another machine. Not read by Unraid's Compose Manager: see [its stack folders](install-unraid.md#the-alternative-compose-manager) |
 | `HIKIDASHI_MODE` | *(auto)* | `uv` \| `docker` for `./hikidashi`. Unset, it detects |
 | `HIKIDASHI_STOP_TIMEOUT` | `10` | uv: seconds `./hikidashi stop` waits before it kills the server and worker |

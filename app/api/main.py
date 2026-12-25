@@ -32,7 +32,7 @@ from pydantic import BaseModel, Field
 
 from app import accounts, dupes, jobs, library, logs, metrics, monitoring, search, spa
 from app.accounts import AccountError, User
-from app.api import ai_routes, explorer
+from app.api import ai_routes, explorer, mcp
 from app.config import settings
 from app.db import connect, is_current, open_db
 from app.enrich import worker as fetches
@@ -280,11 +280,13 @@ def current_user(request: Request) -> User:
     raise _unauthorized("Sign in to see your library.")
 
 
-def _scoped(request: Request, area: str) -> None:
+def _scoped(request: Request, area: str, write: bool | None = None) -> None:
     """Refuse a token that was not given `area`: to read it, or with any other
-    method than GET or HEAD, to change it. A session has every scope."""
+    method than GET or HEAD, to change it, unless `write` says which. A session
+    has every scope."""
     token: accounts.Token | None = getattr(request.state, "token", None)
-    write = request.method not in ("GET", "HEAD")
+    if write is None:
+        write = request.method not in ("GET", "HEAD")
     if token is not None and not token.grants(area, write=write):
         scope = f"{'write' if write else 'read'}:{area}"
         raise HTTPException(
@@ -341,6 +343,16 @@ Signed = Annotated[User, Depends(by_session)]
 # Hosted AI settings (#125): /api/me/providers and /api/admin/settings/providers.
 ai_routes.install(app, db, current_user, _scoped, lambda: settings.db_path.parent)
 explorer.install(app, lambda request: current_user(request))
+
+
+def mcp_reader(request: Request, user: Who) -> User:
+    """Whose library an AI assistant reads (#54). Every MCP call is a POST, and
+    none changes anything."""
+    _scoped(request, "library", write=False)
+    return user
+
+
+mcp.install(app, mcp_reader)
 
 
 @app.exception_handler(AccountError)

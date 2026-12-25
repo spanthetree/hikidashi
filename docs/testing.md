@@ -127,6 +127,13 @@ lists every route with its tag and scope, so a change to what the API offers
 shows up in review. After changing routes on purpose, write it again with
 `UPDATE_SNAPSHOT=1 python3 -m unittest tests.test_explorer`.
 
+## The MCP endpoint
+
+`tests/test_mcp.py` speaks to `/mcp` in both generations of the protocol and
+runs `hikidashi mcp` against a stand-in server (#54). It checks each tool, that
+one person's token never reaches another's library, and what each refusal says.
+It is skipped without the `mcp` package, which Python 3.14 can't have yet.
+
 ## Evals
 
 `scripts/evals.py --check` scores search and tagging on the demo library

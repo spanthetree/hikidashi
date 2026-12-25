@@ -19,8 +19,8 @@
 ## Using it
 
 - **[Using Hikidashi](using.md)**: search and filters, adding a reel from your
-  phone, a reel, recipes and the shopping list, places and the map, the
-  pipeline page
+  phone, a reel, recipes and the shopping list, places and the map, AI
+  assistants, the pipeline page
 - **[Exports](export.md)**: recipes for Mealie, Tandoor and Paprika, the
   library as an Obsidian vault, JSON and CSV
 - **[Tags](tags.md)**: the categories, and where each reel's tag comes from
