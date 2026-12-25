@@ -6,6 +6,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.30.1] — 2026-12-25
+
+### Changed
+
+- **Docs: what to ask an AI assistant** (#54). Example questions in
+  [Using Hikidashi](docs/using.md#things-to-ask) and both READMEs, with two
+  limits to know: a time limit leaves out recipes that don't state a time, and
+  "near" needs a geocoder. The FAQ, the Unraid and TrueNAS guides and the
+  sign-in proxy section now cover `/mcp` too.
+
 ## [0.30.0] — 2026-12-25
 
 ### Added
