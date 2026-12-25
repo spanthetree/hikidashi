@@ -39,6 +39,8 @@ remember. It runs on your own machine, with local models.
   what was said opens the reel at that line.
 - **Ask your library.** Ask a question from the search bar and get an answer
   from your own saves, each claim citing the reel it came from.
+- **Use it from an AI assistant.** Claude and other MCP clients can search your
+  library, read-only, with [a few lines of configuration](#from-an-ai-assistant).
 - **Rediscover.** Saves from this day in earlier years, ones you never opened,
   a shuffle button, and "more like this" on every reel. Reposts of the same
   video are found and listed together.
@@ -87,6 +89,9 @@ the reels it processes have their audio, a few frames and their text sent to
 that provider. Keys are encrypted at rest and never shown again. See
 [what is sent where](docs/operation.md#hosted-ai).
 
+If you connect an AI assistant, what it looks up in your library goes to the AI
+provider that assistant uses.
+
 ## Getting started
 
 **1. Request your export.** In Instagram's Accounts Centre, open
@@ -134,6 +139,33 @@ on another machine, ideally one with a GPU, whenever it runs: see
 [Remote workers](docs/remote-workers.md). Or switch on a hosted API, on
 **Account → AI providers**, and the server's own worker sends them to it
 ([hosted AI](docs/operation.md#hosted-ai)).
+
+### From an AI assistant
+
+Make an API token with **read:library** on your account page (without
+accounts, leave the token out), then connect an MCP client. Claude Code:
+
+```bash
+claude mcp add --transport http hikidashi http://localhost:8080/mcp \
+  --header "Authorization: Bearer hk_api_…"
+```
+
+Claude Desktop, and other clients that start a program:
+
+```json
+{
+  "mcpServers": {
+    "hikidashi": {
+      "command": "/path/to/hikidashi/hikidashi",
+      "args": ["mcp"],
+      "env": { "HIKIDASHI_API_TOKEN": "hk_api_…" }
+    }
+  }
+}
+```
+
+It can search and read, and change nothing. What it reads goes to the AI
+provider behind it. [More on assistants](docs/using.md#from-an-ai-assistant).
 
 ### Requirements
 
